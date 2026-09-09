@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Flame, Briefcase, Star } from 'lucide-react';
 import { useI18n } from '@/i18n/context';
 
@@ -169,7 +170,7 @@ export default function TechBadge({
           : 'bg-white/60 border-black/10 hover:border-black/20 hover:!bg-white group-hover:bg-white/80 shadow-sm'
       }`}
     >
-      <div className={`${isSmall ? 'w-4 h-4' : 'w-5 h-5'} flex items-center justify-center opacity-100 group-hover/tech:scale-110 transition-all duration-700 uppercase`}>
+      <div className={`${isSmall ? 'w-4 h-4' : 'w-5 h-5'} relative flex items-center justify-center opacity-100 group-hover/tech:scale-110 transition-all duration-700 uppercase`}>
         {isProductionFilter ? (
           <Briefcase size={isSmall ? 14 : 16} className={isDarkMode ? "text-emerald-400" : "text-emerald-600"} fill="currentColor" />
         ) : isFeaturedFilter ? (
@@ -179,12 +180,15 @@ export default function TechBadge({
             {slug.substring(0, 4)}
           </div>
         ) : (
-          <img 
-            src={iconUrl} 
+          <Image
+            src={iconUrl}
             alt={displayName}
-            className={`w-full h-full object-contain transition-all ${
-                ['java', 'videojuego', 'videojuegos'].includes(displayName.toLowerCase()) 
-                  ? (isDarkMode ? 'brightness-0 invert opacity-90 group-hover:opacity-100' : 'opacity-90 group-hover:opacity-100') 
+            fill
+            sizes={isSmall ? "16px" : "20px"}
+            unoptimized
+            className={`object-contain transition-all ${
+                ['java', 'videojuego', 'videojuegos'].includes(displayName.toLowerCase())
+                  ? (isDarkMode ? 'brightness-0 invert opacity-90 group-hover:opacity-100' : 'opacity-90 group-hover:opacity-100')
                   : ''
             }`}
             onError={() => setError(true)}

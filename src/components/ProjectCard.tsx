@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Project } from '@/types';
 import { Github, ExternalLink, Code, Maximize2, Star, Briefcase, CheckCircle } from 'lucide-react';
@@ -94,13 +95,13 @@ export default function ProjectCard({ project, themeColor, className = "", onSel
         
         <div className={`aspect-video w-full relative overflow-hidden ${isDarkMode ? 'bg-[#0a0a0a]' : 'bg-slate-100'}`}>
           {project.imageUrl ? (
-            <img 
-              src={project.imageUrl} 
-              alt={project.title} 
-              loading={priority ? "eager" : "lazy"}
-              decoding={priority ? "sync" : "async"}
-              fetchPriority={priority ? "high" : "auto"}
-              className="w-full h-full object-cover block scale-[1.01] transform-gpu group-hover:scale-110 group-hover:brightness-110 transition-all duration-700 ease-out" 
+            <Image
+              src={project.imageUrl}
+              alt={project.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              priority={priority}
+              className="object-cover block scale-[1.01] transform-gpu group-hover:scale-110 group-hover:brightness-110 transition-all duration-700 ease-out"
             />
           ) : (
             <div className={`w-full h-full flex items-center justify-center ${isDarkMode ? 'text-white/5' : 'text-black/5'}`}>

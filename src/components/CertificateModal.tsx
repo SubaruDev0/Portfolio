@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import { Certificate } from '@/types';
 import { X, Award, ExternalLink, Download } from 'lucide-react';
@@ -48,10 +49,12 @@ export default function CertificateModal({ certificate, isOpen, onClose, themeCo
               isDarkMode ? 'bg-[#111] border-white/5' : 'bg-white border-black/5'
           }`}>
             {certificate.imageUrl ? (
-              <img 
-                src={certificate.imageUrl} 
-                alt={certificate.title} 
-                className="w-full h-full object-contain animate-blurred-fade-in"
+              <Image
+                src={certificate.imageUrl}
+                alt={certificate.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-contain animate-blurred-fade-in"
               />
             ) : (
               <div className={`w-full h-full flex flex-col items-center justify-center space-y-4 ${isDarkMode ? 'text-white/5' : 'text-black/5'}`}>

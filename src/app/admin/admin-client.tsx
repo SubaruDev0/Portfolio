@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import NextImage from 'next/image';
 import Navbar from '@/components/Navbar';
 import { ProjectCategory, Project, Certificate } from '@/types';
 import { Plus, Github, Link as LinkIcon, Save, Image as ImageIcon, Lock, X, Search, FileUp, Star, Briefcase, Award, ChevronUp, ChevronDown, Eye, EyeOff, Pencil, Database, LogIn, MoveVertical, GripVertical, Trash2, HelpCircle, Settings as SettingsIcon } from 'lucide-react';
@@ -707,7 +708,13 @@ export default function AdminPage({
                   <div className="grid grid-cols-4 gap-2">
                     {project.gallery.map((img, i) => (
                       <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-white/10 group bg-black/50">
-                        <img src={img} className="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition-opacity" />
+                        <NextImage
+                          src={img}
+                          alt={`Gallery image ${i + 1}`}
+                          fill
+                          sizes="120px"
+                          className="object-cover opacity-50 group-hover:opacity-100 transition-opacity"
+                        />
                         <button
                           type="button"
                           onClick={async () => {
@@ -1076,8 +1083,16 @@ export default function AdminPage({
                             <GripVertical size={18} />
                           </div>
                         </div>
-                        <div className="w-14 h-14 rounded-xl border border-white/10 overflow-hidden flex-shrink-0 bg-black/50">
-                          {p.imageUrl && <img src={p.imageUrl} className="w-full h-full object-cover" />}
+                        <div className="w-14 h-14 rounded-xl border border-white/10 overflow-hidden flex-shrink-0 bg-black/50 relative">
+                          {p.imageUrl && (
+                            <NextImage
+                              src={p.imageUrl}
+                              alt={p.title}
+                              fill
+                              sizes="56px"
+                              className="object-cover"
+                            />
+                          )}
                         </div>
                         <div className="truncate">
                           <h3 className="text-xs font-bold text-white uppercase tracking-tight truncate max-w-[200px]">{p.title}</h3>
@@ -1115,8 +1130,16 @@ export default function AdminPage({
                         <div className="text-gray-700 group-hover:text-white transition-colors">
                           <GripVertical size={18} />
                         </div>
-                        <div className="w-12 h-12 rounded-xl border border-white/10 overflow-hidden flex-shrink-0">
-                          <img src={c.imageUrl} className="w-full h-full object-cover" />
+                        <div className="w-12 h-12 rounded-xl border border-white/10 overflow-hidden flex-shrink-0 relative">
+                          {c.imageUrl && (
+                            <NextImage
+                              src={c.imageUrl}
+                              alt={c.title}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                            />
+                          )}
                         </div>
                         <div className="truncate">
                           <h3 className="text-xs font-bold text-white uppercase tracking-tight truncate">{c.title}</h3>

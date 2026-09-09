@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Certificate } from '@/types';
 import { Award, Maximize2 } from 'lucide-react';
@@ -36,15 +37,18 @@ export default function CertificateCard({ certificate, themeColor, onSelect, isD
           <div className={`aspect-video rounded-2xl overflow-hidden mb-6 border relative shrink-0 ${
             isDarkMode ? 'border-white/10 bg-black/50' : 'border-black/5 bg-slate-100'
           }`}>
-            <img 
-              src={certificate.imageUrl} 
-              alt={certificate.title} 
-              loading="lazy"
-              decoding="async"
-              className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${
-                isDarkMode ? 'opacity-60 group-hover:opacity-100' : 'opacity-90 group-hover:opacity-100'
-              }`}
-            />
+            {certificate.imageUrl && (
+              <Image
+                src={certificate.imageUrl}
+                alt={certificate.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 380px"
+                loading="lazy"
+                className={`object-cover transition-all duration-500 group-hover:scale-105 ${
+                  isDarkMode ? 'opacity-60 group-hover:opacity-100' : 'opacity-90 group-hover:opacity-100'
+                }`}
+              />
+            )}
             <div className="absolute top-4 left-4">
               <div className={`backdrop-blur-md border px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${
                 isDarkMode ? 'bg-black/60 border-white/10 text-white' : 'bg-white/80 border-black/5 text-slate-800'

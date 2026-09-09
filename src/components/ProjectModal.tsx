@@ -1,12 +1,16 @@
 'use client';
 
 import React, { Fragment } from 'react';
+import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import { Project } from '@/types';
 import { X, Github, ExternalLink, Code, Star, Briefcase, CheckCircle, Maximize2, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import TechBadge from './TechBadge';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useI18n } from '@/i18n/context';
+
+// framer-motion wrapper so next/image can animate like the previous motion.img
+const MotionImage = motion.create(Image);
 
 interface ProjectModalProps {
   project: Project;
@@ -54,14 +58,19 @@ function ImageLightbox({
           <ChevronLeft size={32} />
         </button>
 
-        <motion.img 
-          key={currentIndex}
-          initial={{ opacity: 0, scale: 0.9, x: 20 }}
-          animate={{ opacity: 1, scale: 1, x: 0 }}
-          exit={{ opacity: 0, scale: 0.9, x: -20 }}
-          src={images[currentIndex]} 
-          className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl"
-        />
+        <div className="relative w-full h-full max-h-[85vh]">
+          <MotionImage
+            key={currentIndex}
+            initial={{ opacity: 0, scale: 0.9, x: 20 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            exit={{ opacity: 0, scale: 0.9, x: -20 }}
+            src={images[currentIndex]}
+            alt={`Gallery image ${currentIndex + 1}`}
+            fill
+            sizes="100vw"
+            className="object-contain rounded-xl shadow-2xl"
+          />
+        </div>
 
         <button 
           onClick={(e) => { e.stopPropagation(); onNext(); }}
@@ -176,10 +185,12 @@ export default function ProjectModal({ project, isOpen, onClose, themeColor, isD
                 className="relative w-full h-full group cursor-pointer overflow-hidden"
                 onClick={() => setIsLightboxOpen(true)}
               >
-                <img 
-                  src={activeImage} 
-                  alt={project.title} 
-                  className="w-full h-full object-contain animate-blurred-fade-in transition-transform duration-700 group-hover:scale-[1.02]"
+                <Image
+                  src={activeImage}
+                  alt={project.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 63vw"
+                  className="object-contain animate-blurred-fade-in transition-transform duration-700 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
                    <div className="p-4 rounded-full bg-white/10 backdrop-blur-md border border-white/20 opacity-0 group-hover:opacity-100 transition-all scale-90 group-hover:scale-100">
@@ -208,7 +219,13 @@ export default function ProjectModal({ project, isOpen, onClose, themeColor, isD
                       : (isDarkMode ? 'border-white/10 hover:border-white/30' : 'border-black/5 hover:border-black/20')
                   }`}
                 >
-                  <img src={img as string} className="w-full h-full object-cover" />
+                  <Image
+                    src={img as string}
+                    alt={`${project.title} - thumbnail ${i + 1}`}
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                  />
                 </button>
               ))}
             </div>

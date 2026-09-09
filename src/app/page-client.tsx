@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence, useMotionValue, useAnimationFrame, useSpring, useTransform, animate } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import ThemeSwitch from '@/components/ThemeSwitch';
@@ -839,7 +840,13 @@ export default function HomeClient({
              <div className={`p-8 border rounded-3xl group transition-colors duration-700 ${isDarkMode ? 'bg-white/[0.02] border-white/5' : 'bg-black/[0.02] border-black/5'}`}>
                <div className="flex items-center gap-4 mb-4">
                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-all ${isDarkMode ? 'bg-white/5 border-white/10 group-hover:border-white/30' : 'bg-black/5 border-black/10 group-hover:border-black/30'}`}>
-                    <img src="/logos/Logo_Universidad_san_sebastian.png" alt="USS" className="w-8 h-8 object-contain opacity-50 group-hover:opacity-100 transition-opacity" />
+                    <Image
+                      src="/logos/Logo_Universidad_san_sebastian.png"
+                      alt="Universidad San Sebastián"
+                      width={32}
+                      height={32}
+                      className="w-8 h-8 object-contain opacity-50 group-hover:opacity-100 transition-opacity"
+                    />
                  </div>
                  <div>
                    <h3 className={`font-bold transition-colors duration-700 ${isDarkMode ? 'text-white' : 'text-black'}`}>{dictionary.about.universityName}</h3>
