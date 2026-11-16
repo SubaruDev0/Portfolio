@@ -44,7 +44,6 @@ CREATE TABLE IF NOT EXISTS admin_auth (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Insert admin password (literal, for local dev only)
-INSERT INTO admin_auth (id, password_hash)
-VALUES ('admin_secret', 'Mabel#zer0')
-ON CONFLICT (id) DO NOTHING;
+-- The admin credential is intentionally NOT seeded here (no password lives in
+-- source). Set ADMIN_BOOTSTRAP_PASSWORD and use the "Inicializar DB" button in
+-- /admin, or insert the admin_auth row ('admin_secret') manually.

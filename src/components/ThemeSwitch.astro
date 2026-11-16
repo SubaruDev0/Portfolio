@@ -1,0 +1,83 @@
+---
+import type { ThemeType } from '@/types';
+import type { Dictionary } from '@/i18n/dictionaries';
+import type { IconName } from './icons/data';
+import Icon from './Icon.astro';
+
+interface Props {
+  dictionary: Dictionary;
+}
+
+const { dictionary } = Astro.props;
+
+const themes: { id: ThemeType; icon: IconName; color: string; activeBg: string }[] = [
+  { id: 'all', icon: 'zap', color: 'group-aria-pressed/btn:text-amber-400', activeBg: 'bg-amber-500/20 border border-amber-500/50' },
+  { id: 'frontend', icon: 'panels-top-left', color: 'group-aria-pressed/btn:text-cyan-400', activeBg: 'bg-cyan-500/20 border border-cyan-500/50' },
+  { id: 'backend', icon: 'server', color: 'group-aria-pressed/btn:text-red-500', activeBg: 'bg-red-500/20 border border-red-500/50' },
+  { id: 'fullstack', icon: 'layers', color: 'group-aria-pressed/btn:text-purple-500', activeBg: 'bg-purple-500/20 border border-purple-500/50' },
+  { id: 'research', icon: 'microscope', color: 'group-aria-pressed/btn:text-emerald-400', activeBg: 'bg-emerald-500/20 border border-emerald-500/50' },
+  { id: 'other', icon: 'boxes', color: 'group-aria-pressed/btn:text-slate-400', activeBg: 'bg-slate-500/20 border border-slate-500/50' },
+];
+---
+
+{/* Category selector. The active button is marked with aria-pressed by src/scripts/home.ts. */}
+<div class="flex justify-center mb-12 py-4">
+  <div
+    class="p-1 rounded-full border flex gap-1 backdrop-blur-sm shadow-2xl overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-w-[92vw] dark:bg-white/5 dark:border-white/10 light:bg-white/80 light:border-black/10"
+  >
+    {
+      themes.map((theme) => {
+        const label = dictionary.themeSwitch[theme.id];
+        return (
+          <button
+            type="button"
+            data-theme-btn={theme.id}
+            aria-pressed={theme.id === 'all' ? 'true' : 'false'}
+            aria-label={label}
+            class:list={[
+              'relative flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-all duration-300 shrink-0 group/btn',
+              'px-3 py-2.5',
+              // Width expands smoothly when the button becomes active.
+              'max-w-[44px] w-[44px] aria-pressed:max-w-[140px] aria-pressed:w-auto',
+              'dark:text-gray-500 dark:hover:text-gray-300 light:text-slate-400 light:hover:text-slate-700',
+              'dark:aria-pressed:!text-white light:aria-pressed:!text-slate-900',
+            ]}
+          >
+            {/* Active background */}
+            <div
+              class:list={[
+                'absolute inset-0 rounded-full animate-zoom-in animate-duration-300 hidden group-aria-pressed/btn:block',
+                theme.activeBg,
+              ]}
+            />
+
+            {/* Tooltip (inactive buttons only) */}
+            <span
+              class:list={[
+                'absolute -top-12 left-1/2 -translate-x-1/2 px-3 py-1.5 backdrop-blur-xl border rounded-xl',
+                'text-[9px] font-bold uppercase tracking-[0.2em] whitespace-nowrap z-50 pointer-events-none',
+                'opacity-0 translate-y-2 group-hover/btn:opacity-100 group-hover/btn:translate-y-0',
+                'transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] group-aria-pressed/btn:hidden',
+                'dark:bg-black/95 dark:border-white/20 dark:text-white light:bg-white light:border-black/10 light:text-slate-900',
+              ]}
+            >
+              {label}
+              <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 border-r border-b rotate-45 dark:bg-[#0a0a0a] dark:border-white/20 light:bg-white light:border-black/10" />
+            </span>
+
+            <Icon
+              name={theme.icon}
+              size={18}
+              class={`relative z-10 shrink-0 transition-transform group-hover/btn:scale-110 opacity-50 group-aria-pressed/btn:opacity-100 ${theme.color}`}
+            />
+
+            {/* Label (active button only) */}
+            <span class="relative z-10 text-xs font-bold tracking-wide truncate animate-fade-in animate-duration-500 hidden group-aria-pressed/btn:inline">
+              {label}
+            </span>
+          </button>
+        );
+      })
+    }
+  </div>
+</div>

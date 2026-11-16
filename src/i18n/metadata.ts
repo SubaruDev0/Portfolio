@@ -1,6 +1,5 @@
-import { Locale } from '@/types';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://subarudev.com';
+import type { Locale } from '@/types';
+import { getSiteUrl } from '@/lib/env';
 
 interface LocalizedMetadata {
   title: string;
@@ -33,6 +32,7 @@ const metadataByLocale: Record<Locale, LocalizedMetadata> = {
 
 export function getLocalizedMetadata(locale: Locale) {
   const current = metadataByLocale[locale] ?? metadataByLocale.es;
+  const SITE_URL = getSiteUrl();
 
   return {
     ...current,

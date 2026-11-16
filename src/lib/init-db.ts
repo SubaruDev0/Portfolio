@@ -1,5 +1,5 @@
-
 import { getSql } from './db';
+import { env } from './env';
 
 export async function initDatabase() {
   try {
@@ -78,13 +78,18 @@ export async function initDatabase() {
       console.log('Migration info:', e);
     }
 
-    // Initialize admin password if not exists (Mabel#zer0)
-    // Note: In a real app we should hash this, but we'll use literal for now as per user request context
-    await getSql()`
-      INSERT INTO admin_auth (id, password_hash)
-      VALUES ('admin_secret', 'Mabel#zer0')
-      ON CONFLICT (id) DO NOTHING
-    `;
+    // Seed the admin credential only when the row does not exist yet. The
+    // bootstrap value comes from the environment so it never lives in source.
+    const bootstrapPassword = env('ADMIN_BOOTSTRAP_PASSWORD');
+    if (bootstrapPassword) {
+      await getSql()`
+        INSERT INTO admin_auth (id, password_hash)
+        VALUES ('admin_secret', ${bootstrapPassword})
+        ON CONFLICT (id) DO NOTHING
+      `;
+    } else {
+      console.log('ADMIN_BOOTSTRAP_PASSWORD not set: skipping admin credential seed.');
+    }
 
     console.log('Admin auth initialized.');
     console.log('Database tables verified.');

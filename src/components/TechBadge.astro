@@ -1,0 +1,59 @@
+---
+import type { Dictionary } from '@/i18n/dictionaries';
+import { resolveTech } from '@/utils/tech-icon';
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  filters: Dictionary['filters'];
+  showName?: boolean;
+  class?: string;
+  variant?: 'default' | 'small';
+}
+
+const { name, filters, showName = true, class: className = '', variant = 'default' } = Astro.props;
+const tech = resolveTech(name, filters);
+const isSmall = variant === 'small';
+const iconSize = isSmall ? 16 : 20;
+
+// Simple Icons are fetched in white and inverted in light mode; the coloured
+// devicon logos are flattened to white in dark mode only (as before).
+const imageClass =
+  tech.kind === 'simple-icon'
+    ? 'light:invert'
+    : tech.kind === 'colored'
+      ? 'dark:brightness-0 dark:invert opacity-90 group-hover:opacity-100'
+      : '';
+---
+
+<div class:list={['tech-badge group/tech', isSmall && 'tech-badge-sm', className]}>
+  <div class="tech-badge-icon">
+    {
+      tech.kind === 'production' ? (
+        <Icon name="briefcase" size={isSmall ? 14 : 16} filled class="dark:text-emerald-400 light:text-emerald-600" />
+      ) : tech.kind === 'featured' ? (
+        <Icon name="star" size={isSmall ? 14 : 16} filled class="dark:text-amber-400 light:text-amber-500" />
+      ) : (
+        <img
+          src={tech.iconUrl}
+          alt={tech.displayName}
+          width={iconSize}
+          height={iconSize}
+          loading="lazy"
+          decoding="async"
+          data-tech-icon={tech.slug.substring(0, 4)}
+          class:list={['tech-badge-img', imageClass]}
+        />
+      )
+    }
+  </div>
+
+  {
+    showName ? (
+      <span class="tech-badge-name">{tech.visibleName}</span>
+    ) : (
+      /* Tooltip when the name is not visible (cards) */
+      <span class="tech-badge-tip">{tech.visibleName}</span>
+    )
+  }
+</div>

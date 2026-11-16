@@ -1,4 +1,4 @@
-import { I18nMap, Locale } from '@/types';
+import type { I18nMap, Locale } from '@/types';
 
 export function getLocalizedValue(baseEs: string, i18nMap: I18nMap | null | undefined, locale: Locale): string {
   if (locale === 'es') return (baseEs || '').trim();

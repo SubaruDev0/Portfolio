@@ -1,0 +1,153 @@
+---
+import type { Project } from '@/types';
+import type { Dictionary } from '@/i18n/dictionaries';
+import { createExcerpt } from '@/utils/text';
+import Icon from './Icon.astro';
+import TechBadge from './TechBadge.astro';
+
+interface Props {
+  project: Project;
+  dictionary: Dictionary;
+  /** Above-the-fold cards load their image eagerly. */
+  priority?: boolean;
+}
+
+const { project, dictionary, priority = false } = Astro.props;
+const categoryLabels: Record<string, string> = dictionary.projectCard.categories;
+---
+
+{/* Opens the project modal on click (handled in src/scripts/modals.ts via data-open-project). */}
+<div
+  data-open-project={project.id}
+  role="button"
+  tabindex="0"
+  class="pc-root project-card group"
+>
+  {/* Category and real-world badges */}
+  <div class="absolute top-4 left-4 z-40 flex flex-col gap-2">
+    <span
+      class="pc-category"
+    >
+      {categoryLabels[project.category] || project.category}
+    </span>
+
+    {
+      project.isRealWorld && (
+        <div class="group/real relative">
+          <div class="pc-real-badge">
+            <Icon name="briefcase" size={10} filled /> {dictionary.projectCard.productionBadge}
+          </div>
+
+          <div class="pc-real-tip">
+            <p class="pc-real-tip-title">
+              <Icon name="circle-check-big" size={10} /> {dictionary.projectCard.productionTooltipTitle}
+            </p>
+            {dictionary.projectCard.productionTooltipText}
+          </div>
+        </div>
+      )
+    }
+  </div>
+
+  {
+    project.isStarred && (
+      <div class="absolute top-4 right-4 z-40">
+        <div class="pc-star">
+          <Icon name="star" size={14} filled />
+        </div>
+      </div>
+    )
+  }
+
+  {/* Top accent line */}
+  <div
+    class="absolute top-0 left-0 w-full h-1 opacity-0 group-hover:opacity-100 transition-opacity z-30"
+    style="background: linear-gradient(to right, transparent, var(--theme-color), transparent)"
+  >
+  </div>
+
+  <div class="aspect-video w-full relative overflow-hidden dark:bg-[#0a0a0a] light:bg-slate-100">
+    {
+      project.imageUrl ? (
+        <img
+          src={project.imageUrl}
+          alt={project.title}
+          width="640"
+          height="360"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchpriority={priority ? 'high' : undefined}
+          class="pc-image"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center dark:text-white/5 light:text-black/5">
+          <Icon name="code" size={48} />
+        </div>
+      )
+    }
+
+    {/* Action indicator */}
+    <div class="pc-overlay">
+      <div class="pc-zoom">
+        <Icon name="maximize-2" size={24} strokeWidth={1.5} />
+      </div>
+    </div>
+
+    <div class="absolute bottom-4 left-6 right-6 flex items-end justify-between z-20">
+      <div class="flex gap-2">
+        {
+          project.technologies.slice(0, 3).map((tech) => (
+            <div class="transition-all duration-700 group-hover:scale-110 active:scale-95">
+              <TechBadge name={tech} filters={dictionary.filters} showName={false} variant="small" />
+            </div>
+          ))
+        }
+        {
+          project.technologies.length > 3 && (
+            <div class="pc-more-techs">
+              +{project.technologies.length - 3}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="p-6">
+    <h3 class="text-xl font-bold mb-2 transition-colors duration-700 dark:text-white light:text-[color:var(--theme-color)]">
+      {project.title}
+    </h3>
+    <p class="pc-excerpt">
+      {createExcerpt(project.description, 165)}
+    </p>
+
+    <div class="flex items-center gap-4" data-stop-card-click>
+      {
+        project.githubUrl && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            class="pc-link"
+          >
+            <Icon name="github" size={20} />
+          </a>
+        )
+      }
+      {
+        project.liveUrl && (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Live demo"
+            class="pc-link"
+          >
+            <Icon name="external-link" size={20} />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</div>

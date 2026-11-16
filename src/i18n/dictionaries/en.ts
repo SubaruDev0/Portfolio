@@ -1,4 +1,4 @@
-import { Dictionary } from './types';
+import type { Dictionary } from './types';
 
 const en: Dictionary = {
   language: {

@@ -6,8 +6,12 @@ Dockerfile
 .gitignore
 .vscode
 .env
-.env.local
+.env*
 .next
+.astro
+.codegraph
+.atl
+.idea
 /build
 coverage
 dist

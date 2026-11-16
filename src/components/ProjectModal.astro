@@ -1,0 +1,237 @@
+---
+import type { Project } from '@/types';
+import type { Dictionary } from '@/i18n/dictionaries';
+import { renderMarkdown } from '@/lib/markdown';
+import Icon from './Icon.astro';
+import TechBadge from './TechBadge.astro';
+
+interface Props {
+  project: Project;
+  dictionary: Dictionary;
+}
+
+const { project, dictionary } = Astro.props;
+const copy = dictionary.projectModal;
+
+const allImages = [project.imageUrl, ...(project.gallery || [])].filter(Boolean) as string[];
+const hasGallery = Boolean(project.gallery && project.gallery.length > 0);
+const shouldCollapse = project.description.replace(/\s+/g, ' ').trim().length > 420;
+const categoryLabel = copy.categories[project.category] ?? copy.categories.fullstack;
+
+// Markdown is rendered and sanitized on the server; no markdown library reaches the browser.
+const descriptionHtml = renderMarkdown(project.description);
+---
+
+{/*
+  Content of the project modal. It lives inside a <template> (inert: images are
+  not fetched) and is cloned into the shared <dialog> by src/scripts/modals.ts.
+*/}
+<template data-project-template={project.id}>
+  <div class="fixed inset-0 z-[500] flex items-center justify-center p-4 md:p-6" data-gallery={JSON.stringify(allImages)}>
+    {/* Overlay */}
+    <div
+      data-close-modal
+      class="pm-overlay"
+    >
+    </div>
+
+    {/* Modal container */}
+    <div
+      class="pm-panel modal-glow"
+    >
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Close"
+        class="pm-close"
+      >
+        <Icon name="x" size={24} />
+      </button>
+
+      {/* Left: gallery viewer */}
+      <div class="pm-gallery">
+        <div class="pm-stage">
+          {
+            project.imageUrl ? (
+              <div data-open-lightbox class="relative w-full h-full group cursor-pointer overflow-hidden">
+                <img
+                  data-gallery-main
+                  src={project.imageUrl}
+                  alt={project.title}
+                  width="1200"
+                  height="675"
+                  decoding="async"
+                  class="pm-main-image"
+                />
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                  <div class="pm-eye">
+                    <Icon name="eye" size={24} class="text-white" />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div class="w-full h-full flex flex-col items-center justify-center space-y-4 dark:text-white/5 light:text-black/5">
+                <Icon name="code" size={100} strokeWidth={1} />
+                <span class="text-xs uppercase tracking-[0.5em]">{dictionary.cvModal.noPreview}</span>
+              </div>
+            )
+          }
+        </div>
+
+        {/* Gallery thumbnails */}
+        {
+          hasGallery && (
+            <div class="pm-thumbs">
+              {allImages.map((img, i) => (
+                <button
+                  type="button"
+                  data-gallery-thumb={i}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  class="pm-thumb"
+                >
+                  <img
+                    src={img}
+                    alt={`${project.title} - thumbnail ${i + 1}`}
+                    width="96"
+                    height="54"
+                    loading="lazy"
+                    decoding="async"
+                    class="absolute inset-0 w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      {/* Right: content */}
+      <div class="pm-content">
+        <div class="mb-8 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-6">
+            <span
+              class="pm-category"
+              style="color: var(--theme-color)"
+            >
+              {categoryLabel}
+            </span>
+
+            {
+              project.isRealWorld && (
+                <div class="group/real relative">
+                  <div class="pm-real-badge">
+                    <Icon name="briefcase" size={10} filled /> {copy.productionBadge}
+                  </div>
+
+                  <div class="pm-real-tip">
+                    <p class="font-bold mb-2 flex items-center gap-1 uppercase tracking-tight dark:text-emerald-400 light:text-emerald-700">
+                      <Icon name="circle-check-big" size={12} /> {copy.productionTooltipTitle}
+                    </p>
+                    {copy.productionTooltipText}
+                  </div>
+                </div>
+              )
+            }
+
+            {
+              project.isStarred && (
+                <span class="text-[10px] font-black uppercase tracking-[0.3em] text-yellow-500 flex items-center gap-1">
+                  <Icon name="star" size={10} filled /> {copy.featured}
+                </span>
+              )
+            }
+          </div>
+
+          <h2 class="pm-title">
+            {project.title}
+          </h2>
+          <div class="w-20 h-1 rounded-full mb-8" style="background-color: var(--theme-color)"></div>
+
+          {/* Stack and action buttons first for quick access */}
+          <div class="mb-10 space-y-8">
+            <div>
+              <h4 class="text-[10px] font-bold uppercase tracking-widest mb-4 dark:text-white/30 light:text-slate-400">
+                {copy.stackTitle}
+              </h4>
+              <div class="flex flex-wrap gap-2.5">
+                {project.technologies.map((tech) => <TechBadge name={tech} filters={dictionary.filters} />)}
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              {
+                project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="pm-live-link"
+                    style="background-color: var(--theme-color)"
+                  >
+                    <Icon name="external-link" size={20} /> {copy.liveDemo}
+                  </a>
+                )
+              }
+              {
+                project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="pm-source-link"
+                  >
+                    <Icon name="github" size={20} /> {copy.sourceCode}
+                  </a>
+                )
+              }
+            </div>
+          </div>
+
+          {/* Description after the action elements */}
+          <div class="pt-10 border-t dark:border-white/5 light:border-black/5">
+            <h4 class="text-[10px] font-bold uppercase tracking-widest mb-6 dark:text-white/30 light:text-slate-400">
+              {copy.aboutProject}
+            </h4>
+            <div class="relative group/desc" data-description data-expanded="false">
+              <div
+                class:list={[
+                  'transition-all duration-300',
+                  shouldCollapse && 'max-h-56 overflow-hidden pr-1 group-data-[expanded=true]/desc:max-h-none group-data-[expanded=true]/desc:overflow-visible group-data-[expanded=true]/desc:pr-0',
+                ]}
+              >
+                <div
+                  class="pm-prose prose prose-sm dark:prose-invert dark:prose-headings:text-white dark:prose-strong:text-emerald-400 dark:prose-a:text-cyan-400 prose-p:my-3 prose-p:leading-7 prose-li:my-1 light:prose-headings:text-slate-900 light:prose-strong:text-emerald-700 light:prose-a:text-cyan-700"
+                  set:html={descriptionHtml}
+                />
+              </div>
+
+              {
+                shouldCollapse && (
+                  <div class="pm-fade" />
+                )
+              }
+            </div>
+
+            {
+              shouldCollapse && (
+                <button
+                  type="button"
+                  data-toggle-description
+                  aria-expanded="false"
+                  class="pm-more group/more"
+                >
+                  <span
+                    class="h-1.5 w-1.5 rounded-full opacity-100 group-aria-expanded/more:opacity-60"
+                    style="background-color: var(--theme-color)"
+                  />
+                  <span class="group-aria-expanded/more:hidden">{copy.readMore}</span>
+                  <span class="hidden group-aria-expanded/more:inline">{copy.readLess}</span>
+                </button>
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

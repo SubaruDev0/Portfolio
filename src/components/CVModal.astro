@@ -1,0 +1,131 @@
+---
+import type { Dictionary } from '@/i18n/dictionaries';
+import Icon from './Icon.astro';
+
+interface Props {
+  dictionary: Dictionary;
+  cvUrl?: string;
+  description?: string;
+}
+
+const { dictionary, cvUrl, description } = Astro.props;
+const copy = dictionary.cvModal;
+---
+
+<dialog class="modal" data-modal="cv" aria-label={copy.previewTitle}>
+  <div class="fixed inset-0 z-[500] flex items-center justify-center p-4">
+    {/* Overlay */}
+    <div
+      data-close-modal
+      class="absolute inset-0 backdrop-blur-sm animate-fade-in transition-colors duration-700 dark:bg-black/90 light:bg-slate-100/80"
+    >
+    </div>
+
+    {/* Container */}
+    <div
+      class="modal-glow relative w-full max-w-4xl border rounded-3xl overflow-hidden shadow-2xl animate-zoom-in z-10 flex flex-col md:flex-row max-h-[90vh] transition-colors duration-700 dark:bg-[#0a0a0a] dark:border-white/10 light:bg-white light:border-black/5"
+    >
+      <button
+        type="button"
+        data-close-modal
+        aria-label="Close"
+        class="absolute top-4 right-4 z-50 p-2 rounded-full transition-all dark:bg-black/50 dark:hover:bg-white/10 dark:text-white/50 dark:hover:text-white light:bg-white/50 light:hover:bg-black/5 light:text-slate-400 light:hover:text-slate-900"
+      >
+        <Icon name="x" size={20} />
+      </button>
+
+      {/* Preview (left) */}
+      <div class="w-full md:w-1/2 flex flex-col h-[600px] md:h-auto overflow-hidden transition-colors duration-700 dark:bg-black light:bg-slate-50">
+        {
+          cvUrl ? (
+            // The PDF is only requested the first time the modal opens (data-src → src).
+            <iframe
+              data-src={`${cvUrl}#toolbar=0&navpanes=0&view=FitH`}
+              class="w-full h-full border-none"
+              title={copy.previewTitle}
+            />
+          ) : (
+            <div class="flex-1 flex flex-col items-center justify-center p-12 text-center dark:text-white/10 light:text-black/10">
+              <Icon name="download" size={64} class="mb-4" />
+              <p class="text-sm uppercase tracking-widest font-bold">{copy.noPreview}</p>
+            </div>
+          )
+        }
+      </div>
+
+      {/* Details (right) */}
+      <div class="w-full md:w-1/2 p-8 md:p-10 flex flex-col justify-between border-l transition-colors duration-700 dark:bg-[#0a0a0a] dark:border-white/5 light:bg-white light:border-black/5">
+        <div>
+          <h2 class="text-3xl font-black mb-6 tracking-tight uppercase transition-colors duration-700 dark:text-white light:text-slate-900">
+            {copy.titleStart} <span style="color: var(--theme-color)">{copy.titleHighlight}</span>
+          </h2>
+          <p class="leading-relaxed mb-8 font-light italic transition-colors duration-700 dark:text-gray-400 light:text-slate-600">
+            {description || copy.defaultDescription}
+          </p>
+
+          <div class="space-y-4 mb-10">
+            <p class="text-[10px] font-black uppercase tracking-widest mb-4 dark:text-gray-500 light:text-slate-400">
+              {copy.directContact}
+            </p>
+            <div class="flex flex-wrap gap-4">
+              <button
+                type="button"
+                data-contact-link="email"
+                class="flex items-center gap-3 px-4 py-2 border rounded-xl transition-all text-sm group dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 light:bg-black/5 light:border-black/5 light:hover:bg-black/10"
+              >
+                <Icon
+                  name="mail"
+                  size={16}
+                  class="transition-colors dark:text-gray-400 dark:group-hover:text-white light:text-slate-400 light:group-hover:text-slate-900"
+                />
+                <span class="transition-colors dark:text-gray-300 dark:group-hover:text-white light:text-slate-600 light:group-hover:text-slate-900">
+                  {copy.gmail}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-contact-link="whatsapp"
+                class="flex items-center gap-3 px-4 py-2 border rounded-xl transition-all text-sm group dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 light:bg-black/5 light:border-black/5 light:hover:bg-black/10"
+              >
+                <Icon
+                  name="phone"
+                  size={16}
+                  class="transition-colors dark:text-gray-400 dark:group-hover:text-white light:text-slate-400 light:group-hover:text-slate-900"
+                />
+                <span class="transition-colors dark:text-gray-300 dark:group-hover:text-white light:text-slate-600 light:group-hover:text-slate-900">
+                  {copy.whatsapp}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <a
+            href={cvUrl}
+            download="cv_subarudev_javier_morales_subaru.pdf"
+            class="w-full py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02] active:scale-95 shadow-xl"
+            style="background-color: var(--theme-color); color: #000"
+          >
+            <Icon name="download" size={20} />
+            {copy.downloadPdf}
+          </a>
+
+          {
+            cvUrl && (
+              <button
+                type="button"
+                data-cv-fullscreen={cvUrl}
+                data-cv-title={`CV SubaruDev - ${copy.previewTitle}`}
+                class="w-full py-3 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all border dark:bg-white/5 dark:border-white/10 dark:text-white dark:hover:bg-white/10 light:bg-black/5 light:border-black/10 light:text-slate-800 light:hover:bg-black/10"
+              >
+                <Icon name="maximize-2" size={18} />
+                {copy.fullscreenPreview}
+              </button>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,10 @@
+---
+import { normalizeLocaleFromAcceptLanguage } from '@/i18n/config';
+
+// `/` sends the visitor to their preferred locale (Accept-Language), keeping the query string.
+const preferred = normalizeLocaleFromAcceptLanguage(Astro.request.headers.get('accept-language'));
+const response = Astro.redirect(`/${preferred}${Astro.url.search}`, 307);
+response.headers.set('Vary', 'Accept-Language');
+response.headers.set('Cache-Control', 'private, no-store');
+return response;
+---

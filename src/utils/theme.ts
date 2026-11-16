@@ -1,4 +1,4 @@
-import { ThemeType } from '@/types';
+import type { ThemeType } from '@/types';
 
 export const getThemeColors = (theme: ThemeType) => {
   switch (theme) {

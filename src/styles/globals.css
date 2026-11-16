@@ -1,0 +1,117 @@
+/* Audiowide (headings), Poppins (cards) and Inter (font-sans) are self-hosted
+   through @fontsource and imported in src/layouts/BaseLayout.astro. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+:root {
+  --background: #050505;
+  --foreground: #ffffff;
+  --font-inter: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: 'Audiowide', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Helvetica", sans-serif;
+  --font-card: 'Poppins', var(--font-body);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Preserve monospace for code blocks explicitly if needed */
+code, pre, kbd, samp {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, "Roboto Mono", "Segoe UI Mono", monospace;
+}
+
+/* Use Audiowide for headings and brand elements to keep display style */
+h1, h2, h3, h4, h5, h6,
+.site-title, .brand, .logo-text {
+  font-family: var(--font-heading) !important;
+}
+
+/* Use Poppins (casual, legible) for project and certificate cards */
+.project-card, .certificate-card {
+  /* Apply card-specific font to all text inside cards */
+  font-family: var(--font-card) !important;
+}
+
+/* Ensure paragraphs and small text inside cards are lighter for legibility */
+.project-card p, .certificate-card p,
+.project-card .text-sm, .certificate-card .text-sm {
+  font-family: var(--font-card) !important;
+  font-weight: 300;
+}
+
+/* Use card font for card headings (override global heading rule) */
+.project-card h1, .project-card h2, .project-card h3,
+.certificate-card h1, .certificate-card h2, .certificate-card h3 {
+  font-family: var(--font-card) !important;
+  font-weight: 600;
+}
+
+.grid-bg {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.grid-bg-light {
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.perspective {
+  perspective: 1000px;
+}
+
+.gradient-mask {
+  mask-image: linear-gradient(to bottom, black 0%, black 80%, transparent 100%);
+}
+
+/* View Transitions setup */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+/* Animación de entrada de los elementos al aparecer post-transición */
+::view-transition-new(root) {
+  animation: blurred-fade-in 0.4s ease-out;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}

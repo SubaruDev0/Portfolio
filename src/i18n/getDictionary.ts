@@ -1,4 +1,4 @@
-import { Locale } from '@/types';
+import type { Locale } from '@/types';
 import { defaultLocale } from './config';
 import { dictionaries } from './dictionaries';
 

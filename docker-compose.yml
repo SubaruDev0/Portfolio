@@ -2,17 +2,16 @@
 version: '3.8'
 
 services:
+  # Development server with hot reload (Astro dev) on http://localhost:4321
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: subarudev-portfolio:dev
+    image: node:22-bookworm-slim
+    working_dir: /app
     volumes:
       - ./:/app
       - /app/node_modules
     ports:
-      - "3000:3000"
-    command: npm run dev
+      - "4321:4321"
+    command: sh -c "npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
     env_file:
       - .env
     environment:

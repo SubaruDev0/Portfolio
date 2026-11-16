@@ -1,32 +1,42 @@
-# Use a Node 20.x runtime that satisfies Next.js >=20.9.0 requirement
-# We pin to 20.9.0 explicitly to match Next's minimum; adjust if you prefer a newer patch.
-FROM node:20.9.0-bullseye-slim AS builder
+# syntax=docker/dockerfile:1
 
+# ── Build ────────────────────────────────────────────────────────────────────
+FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 
-# Copy package manifests and install dependencies first for better caching
-COPY package*.json ./
-# Try a clean install first; if npm ci fails inside the build environment, fall back to npm install
-# using flags to skip audit/funding prompts and ignore peer deps issues that can break non-interactive builds.
-RUN bash -lc "npm ci --silent || npm install --no-audit --no-fund --legacy-peer-deps --silent"
+# Public site origin. It is baked into the build to configure the hosts the
+# server trusts (see `security.allowedDomains` in astro.config.mjs).
+ARG PUBLIC_SITE_URL=https://subarudev.com
+ARG ALLOWED_HOSTS=
+ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL \
+    ALLOWED_HOSTS=$ALLOWED_HOSTS \
+    ASTRO_TELEMETRY_DISABLED=1
 
-# Copy source and build
+# Install dependencies first for better layer caching.
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-audit --no-fund
+
 COPY . .
 RUN npm run build
 
-# Production image
-FROM node:20.9.0-bullseye-slim AS runner
+# Keep only runtime dependencies for the final image.
+RUN npm prune --omit=dev --no-audit --no-fund
+
+# ── Runtime ──────────────────────────────────────────────────────────────────
+FROM node:22-bookworm-slim AS runner
 WORKDIR /app
-ENV NODE_ENV=production
 
-# Copy only what we need from the builder
-COPY --from=builder /app/package*.json ./
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=3000
+
+COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-# next.config may be .mjs in this project
-COPY --from=builder /app/next.config.mjs ./next.config.mjs
+COPY --from=builder /app/dist ./dist
 
+USER node
 EXPOSE 3000
 
-CMD ["npm", "start"]
+# Standalone Node server produced by @astrojs/node. Secrets (DATABASE_URL,
+# ADMIN_SESSION_SECRET, ...) are read from the environment at runtime.
+CMD ["node", "./dist/server/entry.mjs"]

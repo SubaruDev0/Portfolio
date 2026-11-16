@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdminApp from '@/admin/AdminApp';
+import { getCertificates, getPortfolioSettings, getProjects } from '@/lib/data-fetch';
+
+const [projects, certificates, settings] = await Promise.all([
+  getProjects(),
+  getCertificates(),
+  getPortfolioSettings(),
+]);
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<BaseLayout>
+  {/* The only React on the site: a client-only island. Mutations go through authenticated Astro actions. */}
+  <AdminApp
+    client:only="react"
+    initialProjects={projects}
+    initialCertificates={certificates}
+    initialSettings={settings}
+    initialAuthenticated={Astro.locals.isAdmin}
+  />
+</BaseLayout>

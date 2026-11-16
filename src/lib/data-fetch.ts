@@ -1,8 +1,8 @@
-
-import { sql } from './db';
-import { Project, Certificate } from '@/types';
+import { getSqlOrNull } from './db';
+import type { Project, Certificate } from '@/types';
 
 export async function getProjects(): Promise<Project[]> {
+  const sql = getSqlOrNull();
   if (!sql) {
     console.log('DATABASE_URL not configured, returning empty projects array');
     return [];
@@ -74,6 +74,7 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 export async function getCertificates(): Promise<Certificate[]> {
+  const sql = getSqlOrNull();
   if (!sql) {
     console.log('DATABASE_URL not configured, returning empty certificates array');
     return [];
@@ -110,6 +111,7 @@ export async function getCertificates(): Promise<Certificate[]> {
 }
 
 export async function getPortfolioSettings(): Promise<Record<string, string>> {
+  const sql = getSqlOrNull();
   if (!sql) {
     console.log('DATABASE_URL not configured, returning empty settings');
     return {};

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+Astro.response.status = 404;
+---
+
+<BaseLayout title="404 - SubaruDev">
+  <main class="min-h-screen flex flex-col items-center justify-center gap-6 bg-[#050505] text-white font-sans px-6 text-center">
+    <h1 class="text-6xl font-black tracking-tighter">404</h1>
+    <p class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">This page could not be found.</p>
+    <a href="/" class="px-8 py-3 rounded-full font-bold border bg-white/5 border-white/10 hover:bg-white/10 transition-all">SubaruDev</a>
+  </main>
+</BaseLayout>

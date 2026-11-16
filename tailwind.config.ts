@@ -1,11 +1,10 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./src/**/*.{astro,html,js,jsx,ts,tsx}"],
+  // The site is dark by default; `html.light` switches to the light palette.
+  // `dark:` / `light:` replace the old `isDarkMode ? a : b` class ternaries.
+  darkMode: ["variant", "html:not(.light) &"],
   theme: {
     extend: {
       fontFamily: {
@@ -106,6 +105,9 @@ const config: Config = {
     },
   },
   plugins: [
+    function({ addVariant }: any) {
+      addVariant("light", "html.light &");
+    },
     function({ matchUtilities, theme }: any) {
       matchUtilities(
         {

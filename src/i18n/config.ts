@@ -1,4 +1,4 @@
-import { Locale } from '@/types';
+import type { Locale } from '@/types';
 
 export const supportedLocales: Locale[] = ['es', 'en', 'pt', 'ja'];
 export const defaultLocale: Locale = 'es';
