@@ -482,15 +482,22 @@ img {
   margin-top: 3rem;
 }
 
-.contact dd a {
+.contact dd :is(a, button) {
   display: inline-block;
-  padding-block: 0.35rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  line-height: inherit;
   font-size: clamp(1.15rem, 2vw, 1.5rem);
   font-weight: 700;
+  text-decoration-line: underline;
   text-decoration-color: var(--amber);
   text-decoration-thickness: 3px;
   text-underline-offset: 0.25em;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .foot {

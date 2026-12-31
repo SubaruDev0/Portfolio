@@ -2,9 +2,9 @@ import type { Locale } from '@/types';
 import type { ProjectType, Text } from './projects';
 
 export const CONTACT = {
-  email: 'subaru0.dev@gmail.com',
-  phone: '+56 9 5497 1044',
-  whatsapp: 'https://wa.me/56954971044',
+  // Reversed base64 of the mailto: and wa.me links, so bots cannot read them. The page decodes them on click.
+  email: '==QbvNmLslWYtdGQ2VGZuATdyFmY1NnOvRHbpFWb',
+  whatsapp: '==AN0ATM3kDN1kjN18SZt5SY39yL6MHc0RHa',
   linkedin: 'https://www.linkedin.com/in/subarudev0/',
   github: 'https://github.com/SubaruDev0',
 };
@@ -40,6 +40,8 @@ const es = {
   types: { fullstack: 'Full-stack', backend: 'Backend', research: 'Investigación', other: 'Web y otros' } as Record<ProjectType, string>,
   experience: { title: 'Experiencia', education: 'Formación', certificates: 'Certificaciones' },
   contact: {
+    sendEmail: 'Enviar correo',
+    openChat: 'Abrir chat',
     title: '¿Buscas sumar talento a tu equipo?',
     text: 'Conversemos sobre cómo puedo integrarme y contribuir en los próximos desafíos.',
     email: 'Correo',
@@ -86,6 +88,8 @@ const en: typeof es = {
   types: { fullstack: 'Full-stack', backend: 'Backend', research: 'Research', other: 'Web and other' },
   experience: { title: 'Experience', education: 'Education', certificates: 'Certifications' },
   contact: {
+    sendEmail: 'Send email',
+    openChat: 'Open chat',
     title: 'Looking to add talent to your team?',
     text: 'Let’s talk about how I can join and contribute to what comes next.',
     email: 'Email',

@@ -38,3 +38,9 @@ test('no page contains a valid Chilean ID number', () => {
     }
   }
 });
+
+test('the email and phone number are not readable in any page', () => {
+  for (const [page, content] of html) {
+    assert.doesNotMatch(content, /mailto:\w|wa\.me|@gmail|\+56/, page);
+  }
+});

@@ -113,14 +113,29 @@ const types = (Object.keys(t.types) as ProjectType[]).filter((type) => projects.
     <h2 id="t-con">{t.contact.title}</h2>
     <p>{t.contact.text}</p>
     <dl>
-      <div><dt>{t.contact.email}</dt><dd><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></dd></div>
-      <div><dt>WhatsApp</dt><dd><a href={CONTACT.whatsapp} target="_blank" rel="noopener">{CONTACT.phone}</a></dd></div>
+      <div><dt>{t.contact.email}</dt><dd><button type="button" data-contact={CONTACT.email}>{t.contact.sendEmail}</button></dd></div>
+      <div><dt>WhatsApp</dt><dd><button type="button" data-contact={CONTACT.whatsapp}>{t.contact.openChat}</button></dd></div>
       <div><dt>LinkedIn</dt><dd><a href={CONTACT.linkedin} target="_blank" rel="noopener">subarudev0</a></dd></div>
     </dl>
   </section>
 </SiteLayout>
 
 <script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-contact]')) {
+    button.addEventListener('click', () => {
+      const url = atob([...button.dataset.contact!].reverse().join(''));
+      if (!url.startsWith('mailto:')) return window.open(url, '_blank', 'noopener');
+
+      // Many computers have no mail app: the address is also shown, ready to copy.
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = url.slice('mailto:'.length);
+      button.replaceWith(link);
+      link.focus();
+      link.click();
+    });
+  }
+
   // Without JavaScript every project stays visible and the filters stay hidden.
   const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
   const typeButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-type]')];
