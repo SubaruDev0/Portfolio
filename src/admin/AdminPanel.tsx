@@ -7,6 +7,7 @@ import TechBadge from './components/TechBadge';
 import { Reorder, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { isStoredUrl } from '@/lib/admin/stored-url';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -195,7 +196,7 @@ export default function AdminPage({
 
     if (result.success && result.url) {
       // Si hemos subido correctamente y existía una imagen previa en el proyecto, la eliminamos del blob (si aplica)
-      if (!isGallery && prevMain && prevMain.includes('blob.vercel-storage.com') && prevMain !== result.url) {
+      if (!isGallery && prevMain && isStoredUrl(prevMain) && prevMain !== result.url) {
         try { await deleteImageAction(prevMain); } catch (err) { console.error('Error borrando imagen previa:', err); }
       }
 
@@ -216,7 +217,7 @@ export default function AdminPage({
   const handleDeleteCV = async () => {
     if (!settings.cv_url) return;
     if (confirm('¿Estás seguro de que quieres borrar el CV actual?')) {
-      if (settings.cv_url.includes('blob.vercel-storage.com')) {
+      if (isStoredUrl(settings.cv_url)) {
         try {
           await deleteImageAction(settings.cv_url);
         } catch (err) {
@@ -735,7 +736,7 @@ export default function AdminPage({
                           onClick={async () => {
                             // Borrar blob en Vercel si aplica y actualizar estado local
                             try {
-                              if (img && img.includes('blob.vercel-storage.com')) {
+                              if (isStoredUrl(img)) {
                                 await deleteImageAction(img);
                               }
                             } catch (err) {
