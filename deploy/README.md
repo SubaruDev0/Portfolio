@@ -81,3 +81,29 @@ Test a restore once: `bash scripts/restore.sh backups/db-....dump backups/upload
 ```bash
 git pull && docker compose up -d --build
 ```
+
+## Without access to the source database
+
+If there is no connection string for the old database, skip step 3 and load the content recovered from the public site (`seed.sql` and `uploads.tar.gz`, kept outside git).
+
+On your computer, in PowerShell, inside the folder that holds both files:
+
+```powershell
+scp seed.sql uploads.tar.gz root@SERVER_IP:Portfolio/deploy/
+```
+
+On the server, after `docker compose up -d --build`:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < seed.sql
+docker compose exec -T app tar -C /data/uploads -xzf - < uploads.tar.gz
+```
+
+Then create the admin password (use a new one):
+
+```bash
+read -rsp "New admin password: " ADMIN_PW; echo; export ADMIN_PW
+echo "INSERT INTO admin_auth (id, password_hash) VALUES ('admin_secret', :'pw') ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash;" |
+  docker compose exec -T -e ADMIN_PW db sh -c 'psql -v pw="$ADMIN_PW" -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+unset ADMIN_PW
+```
