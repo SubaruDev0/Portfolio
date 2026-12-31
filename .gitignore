@@ -47,3 +47,7 @@ GUIA_SUBARUDEV.md
 
 # IDEs
 .idea/
+
+# Built Pleyades site copied onto the server
+deploy/sites/
+deploy/backups/

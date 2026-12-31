@@ -1,0 +1,42 @@
+# Caddy obtains and renews the HTTPS certificates by itself.
+
+{$PORTFOLIO_DOMAIN} {
+	encode zstd gzip
+
+	handle /uploads/* {
+		root * /srv/data
+		header X-Content-Type-Options nosniff
+		header Cache-Control "public, max-age=31536000, immutable"
+		# An uploaded SVG must never run scripts on this origin.
+		@svg path *.svg
+		header @svg Content-Security-Policy "sandbox"
+		file_server
+	}
+
+	handle {
+		reverse_proxy app:3000
+	}
+}
+
+www.{$PORTFOLIO_DOMAIN} {
+	redir https://{$PORTFOLIO_DOMAIN}{uri} permanent
+}
+
+{$PLEYADES_DOMAIN} {
+	root * /srv/pleyades
+	encode zstd gzip
+
+	@assets path /_nuxt/* /fonts/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	file_server
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+www.{$PLEYADES_DOMAIN} {
+	redir https://{$PLEYADES_DOMAIN}{uri} permanent
+}
