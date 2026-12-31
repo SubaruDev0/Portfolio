@@ -33,6 +33,10 @@ ENV NODE_ENV=production \
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/deploy/scripts/migrate-files.mjs ./migrate-files.mjs
+
+# Uploaded files live on a volume; creating it here makes the volume owned by `node`.
+RUN mkdir -p /data/uploads && chown -R node:node /data
 
 USER node
 EXPOSE 3000
