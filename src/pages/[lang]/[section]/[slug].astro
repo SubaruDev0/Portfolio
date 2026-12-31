@@ -1,0 +1,94 @@
+---
+import { Image, getImage } from 'astro:assets';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { projectImages, projects, type SiteProject } from '@/content/projects';
+import { SECTION, projectUrl, ui } from '@/content/site';
+import { supportedLocales } from '@/i18n/config';
+import type { Locale } from '@/types';
+
+export function getStaticPaths() {
+  return supportedLocales.flatMap((lang) =>
+    projects.map((project) => ({ params: { lang, section: SECTION[lang], slug: project.slug }, props: { project } })),
+  );
+}
+
+const lang = Astro.params.lang as Locale;
+const { project } = Astro.props as { project: SiteProject };
+const t = ui[lang];
+const [cover, ...gallery] = projectImages(project.slug);
+const next = projects[(projects.findIndex((item) => item.slug === project.slug) + 1) % projects.length]!;
+const share = cover && (await getImage({ src: cover, width: 1200, format: 'jpeg' }));
+const longest = Math.max(...project.name.split(' ').map((word) => word.length));
+---
+
+<SiteLayout
+  lang={lang}
+  title={`${project.name}: ${project.tagline[lang]} | SubaruDev`}
+  description={project.intro[lang]}
+  paths={{ es: projectUrl('es', project.slug), en: projectUrl('en', project.slug) }}
+  image={share?.src}
+>
+  <article class="detail">
+    <header class="detail-head">
+      <a class="back" href={`/${lang}#proyectos`}>{t.project.back}</a>
+      <h1 style={`--longest:${longest}`}>{project.name}</h1>
+      <p class="detail-tagline">{project.tagline[lang]}</p>
+    </header>
+
+    {
+      cover && (
+        <figure class="cover">
+          <Image
+            src={cover}
+            alt={`${t.project.image} ${project.name}`}
+            widths={[480, 800, 1200, 1600]}
+            sizes="(min-width: 1200px) 1100px, 92vw"
+            loading="eager"
+            fetchpriority="high"
+            style={`view-transition-name: shot-${project.slug}`}
+          />
+          {project.imageNote && <figcaption>{project.imageNote[lang]}</figcaption>}
+        </figure>
+      )
+    }
+
+    <div class="detail-body">
+      <div class="detail-main">
+        <p class="lead">{project.intro[lang]}</p>
+        {project.role && (<><h2>{t.project.role}</h2><p>{project.role[lang]}</p></>)}
+        {project.features && (<><h2>{t.project.features}</h2><ul>{project.features[lang].map((item) => <li>{item}</li>)}</ul></>)}
+        {project.outcome && (<><h2>{t.project.outcome}</h2><p>{project.outcome[lang]}</p></>)}
+      </div>
+      <aside>
+        <dl>
+          {project.context && <div><dt>{t.project.context}</dt><dd>{project.context[lang]}</dd></div>}
+          <div><dt>{t.project.type}</dt><dd>{t.types[project.type]}</dd></div>
+          <div><dt>{t.project.stack}</dt><dd>{project.stack.join(', ')}</dd></div>
+        </dl>
+        {
+          (project.live || project.code) && (
+            <p class="actions">
+              {project.live && <a class="button" href={project.live} target="_blank" rel="noopener">{t.project.live}</a>}
+              {project.code && <a class="button ghost" href={project.code} target="_blank" rel="noopener">{t.project.code}</a>}
+            </p>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((image, index) => (
+            <Image src={image} alt={`${t.project.image} ${project.name}, ${index + 2}`} widths={[480, 800, 1200]} sizes="(min-width: 900px) 46vw, 92vw" loading="lazy" />
+          ))}
+        </div>
+      )
+    }
+
+    <a class="next" href={projectUrl(lang, next.slug)}>
+      <span>{t.project.next}</span>
+      <strong>{next.name}</strong>
+    </a>
+  </article>
+</SiteLayout>

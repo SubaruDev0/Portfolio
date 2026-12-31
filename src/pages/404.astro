@@ -1,13 +1,17 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { ui } from '@/content/site';
 
-Astro.response.status = 404;
 ---
 
-<BaseLayout title="404 - SubaruDev">
-  <main class="min-h-screen flex flex-col items-center justify-center gap-6 bg-[#050505] text-white font-sans px-6 text-center">
-    <h1 class="text-6xl font-black tracking-tighter">404</h1>
-    <p class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">This page could not be found.</p>
-    <a href="/" class="px-8 py-3 rounded-full font-bold border bg-white/5 border-white/10 hover:bg-white/10 transition-all">SubaruDev</a>
-  </main>
-</BaseLayout>
+<SiteLayout lang="es" title={`${ui.es.notFound.title} | SubaruDev`} description={ui.es.notFound.text}>
+  <section class="missing">
+    <h1>{ui.es.notFound.title}</h1>
+    <p>{ui.es.notFound.text}</p>
+    <p lang="en">{ui.en.notFound.title}. {ui.en.notFound.text}</p>
+    <p class="actions">
+      <a class="button" href="/es">{ui.es.notFound.back}</a>
+      <a class="button ghost" href="/en" lang="en">{ui.en.notFound.back}</a>
+    </p>
+  </section>
+</SiteLayout>

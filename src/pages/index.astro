@@ -1,10 +1,23 @@
 ---
-import { normalizeLocaleFromAcceptLanguage } from '@/i18n/config';
-
-// `/` sends the visitor to their preferred locale (Accept-Language), keeping the query string.
-const preferred = normalizeLocaleFromAcceptLanguage(Astro.request.headers.get('accept-language'));
-const response = Astro.redirect(`/${preferred}${Astro.url.search}`, 307);
-response.headers.set('Vary', 'Accept-Language');
-response.headers.set('Cache-Control', 'private, no-store');
-return response;
+// `/` has no content of its own: it opens the visitor's language, Spanish by default.
 ---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Javier Morales Subaru | SubaruDev</title>
+    <link rel="canonical" href={new URL('/es', Astro.site)} />
+    <script is:inline>
+      var wanted = (navigator.languages || [navigator.language]).find(function (code) {
+        return /^(es|en)\b/i.test(code);
+      });
+      location.replace((wanted && wanted.slice(0, 2).toLowerCase() === 'en' ? '/en' : '/es') + location.search);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/es" /></noscript>
+  </head>
+  <body>
+    <a href="/es">Español</a>
+    <a href="/en" lang="en">English</a>
+  </body>
+</html>

@@ -1,0 +1,138 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@/styles/site.css';
+import { logoMarkup } from '@/components/icons/logo';
+import { CONTACT, ui } from '@/content/site';
+import type { Locale } from '@/types';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** Path of this page in each language. Omitted on pages that must not be indexed. */
+  paths?: Record<Locale, string>;
+  image?: string;
+}
+
+const { lang, title, description, paths, image = '/logos/sd-icon.png' } = Astro.props;
+const t = ui[lang];
+const other: Locale = lang === 'es' ? 'en' : 'es';
+const site = Astro.site!.href;
+const absolute = (path: string) => new URL(path, site).href;
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Javier Morales Subaru',
+  alternateName: 'SubaruDev',
+  url: site,
+  jobTitle: t.hero.role,
+  sameAs: [CONTACT.linkedin, CONTACT.github],
+}).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/logos/sd-icon.png" />
+    <link rel="apple-touch-icon" href="/logos/sd-icon.png" />
+    {
+      paths ? (
+        <>
+          <link rel="canonical" href={absolute(paths[lang])} />
+          <link rel="alternate" hreflang="es" href={absolute(paths.es)} />
+          <link rel="alternate" hreflang="en" href={absolute(paths.en)} />
+          <link rel="alternate" hreflang="x-default" href={absolute(paths.es)} />
+          <meta property="og:url" content={absolute(paths[lang])} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SubaruDev" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CL' : 'en_US'} />
+    <meta property="og:image" content={absolute(image)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {/* The site is dark unless the visitor chose light. Applied before the first paint. */}
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">{t.skip}</a>
+    <header class="top">
+      <a class="brand" href={`/${lang}`} aria-label="SubaruDev">
+        <svg viewBox="0 0 2048 959" aria-hidden="true" set:html={logoMarkup} />
+        <span>SubaruDev</span>
+      </a>
+      <nav aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+        <a href={`/${lang}#proyectos`}>{t.nav.projects}</a>
+        <a href={`/${lang}#experiencia`}>{t.nav.experience}</a>
+        <a href={`/${lang}#contacto`}>{t.nav.contact}</a>
+      </nav>
+      <div class="tools">
+        <button type="button" data-theme-toggle aria-label={t.theme}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path></svg>
+        </button>
+        <a href={paths ? paths[other] : `/${other}`} hreflang={other} lang={other} aria-label={t.otherLanguage.label}>{t.otherLanguage.short}</a>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <span>Javier Morales Subaru</span>
+      <a href={CONTACT.github} target="_blank" rel="noopener">GitHub</a>
+      <a href={CONTACT.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://pleyades.tech" target="_blank" rel="noopener">Pléyades Tech</a>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let current: ViewTransition | undefined;
+
+      function switchTheme() {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try {
+          localStorage.setItem('theme', root.dataset.theme);
+        } catch {}
+      }
+
+      // The new theme opens from the button with a soft edge (see "Theme change" in site.css).
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', (event) => {
+        if (!document.startViewTransition || calm.matches) return switchTheme();
+
+        const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        root.style.setProperty('--from-x', `${x}px`);
+        root.style.setProperty('--from-y', `${y}px`);
+        // Distance to the farthest corner, so the opening lasts exactly as long as the animation.
+        root.style.setProperty('--reach', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+        root.classList.add('theming');
+
+        const transition = (current = document.startViewTransition(switchTheme));
+        // A second click cuts the first one short; only the last one cleans up.
+        transition.ready.catch(() => {});
+        transition.finished.finally(() => {
+          if (current === transition) root.classList.remove('theming');
+        });
+      });
+    </script>
+  </body>
+</html>
